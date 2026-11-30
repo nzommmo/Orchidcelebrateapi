@@ -104,6 +104,17 @@ app.delete("/api/admin/photos/:id", auth, (req, res) => {
   db.photos = db.photos.filter((x) => x.id !== req.params.id);
   write(db); res.json({ ok: true });
 });
+app.put("/api/admin/photos-order", auth, (req, res) => {
+  const { ids } = req.body;
+  if (!Array.isArray(ids)) return res.status(400).json({ error: "ids required" });
+  const db = read();
+  const byId = new Map(db.photos.map((p) => [p.id, p]));
+  const ordered = ids.map((id) => byId.get(id)).filter(Boolean);
+  const rest = db.photos.filter((p) => !ids.includes(p.id));
+  db.photos = [...ordered, ...rest];
+  write(db);
+  res.json({ ok: true });
+});
 
 app.put("/api/admin/documentary", auth, (req, res) => {
   const db = read(); db.documentary = req.body; write(db); res.json(db.documentary);
